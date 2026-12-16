@@ -1,0 +1,17 @@
+[package]
+name = "studworks-net-proto"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Clean-room session protocol messages and in-process loopback for Studworks"
+
+[dependencies]
+studworks-engine-core = { path = "../engine-core" }
+studworks-player-system = { path = "../player-system" }
+studworks-physics = { path = "../physics" }
+serde = { version = "1", features = ["derive"] }
+bincode = "1.3"
+
+[lints]
+workspace = true

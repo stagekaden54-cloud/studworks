@@ -1,0 +1,15 @@
+[package]
+name = "studworks-physics"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Server-side Rapier3D physics for Studworks"
+
+[dependencies]
+rapier3d = "0.22"
+studworks-engine-core = { path = "../engine-core" }
+studworks-player-system = { path = "../player-system" }
+
+[lints]
+workspace = true

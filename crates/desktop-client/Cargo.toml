@@ -1,0 +1,29 @@
+[package]
+name = "studworks-desktop-client"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Desktop Studworks client"
+
+[[bin]]
+name = "desktop-client"
+path = "src/main.rs"
+
+[dependencies]
+studworks-engine-core = { path = "../engine-core" }
+studworks-player-system = { path = "../player-system" }
+studworks-net-proto = { path = "../net-proto" }
+studworks-net-transport = { path = "../net-transport" }
+winit = { version = "0.29", default-features = true }
+wgpu = "0.19"
+pollster = "0.3"
+bytemuck = { version = "1.14", features = ["derive"] }
+glam = "0.27"
+image = { version = "0.24", default-features = false, features = ["jpeg", "png"] }
+env_logger = "0.11"
+log = "0.4"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true

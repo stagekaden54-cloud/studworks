@@ -1,0 +1,14 @@
+[package]
+name = "studworks-player-system"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Player identity and lifecycle primitives for the Studworks engine"
+
+[dependencies]
+studworks-engine-core = { path = "../engine-core" }
+serde = { version = "1", features = ["derive"] }
+
+[lints]
+workspace = true

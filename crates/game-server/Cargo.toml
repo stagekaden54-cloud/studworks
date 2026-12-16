@@ -1,0 +1,20 @@
+[package]
+name = "studworks-game-server"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Authoritative Studworks game server (QUIC + Session)"
+
+[[bin]]
+name = "game-server"
+path = "src/main.rs"
+
+[dependencies]
+studworks-net-proto = { path = "../net-proto" }
+studworks-net-transport = { path = "../net-transport" }
+studworks-player-system = { path = "../player-system" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+
+[lints]
+workspace = true
