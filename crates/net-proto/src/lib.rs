@@ -30,6 +30,14 @@ pub enum ClientMessage {
     Leave,
 }
 
+/// One character entry inside a late-join snapshot.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CharacterSnapshot {
+    pub player_id: PlayerId,
+    pub entity: Entity,
+    pub transform: Transform,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ServerMessage {
     JoinAccepted {
@@ -37,6 +45,10 @@ pub enum ServerMessage {
     },
     JoinRejected {
         reason: JoinRejectReason,
+    },
+    /// Full character set for a late joiner (directed to that player only).
+    WorldSnapshot {
+        characters: Vec<CharacterSnapshot>,
     },
     CharacterSpawned {
         player_id: PlayerId,
@@ -190,6 +202,26 @@ impl Session {
         self.outbound.push((target, message));
     }
 
+    /// Builds the current character set for a late joiner (excludes `except`).
+    fn character_snapshot(&self, except: PlayerId) -> Vec<CharacterSnapshot> {
+        self.players
+            .iter()
+            .filter_map(|p| {
+                let player_id = p.id();
+                if player_id == except {
+                    return None;
+                }
+                let entity = p.character()?;
+                let transform = self.world.transform(entity).copied()?;
+                Some(CharacterSnapshot {
+                    player_id,
+                    entity,
+                    transform,
+                })
+            })
+            .collect()
+    }
+
     fn push_transform_interested(&mut self, entity: Entity, transform: Transform, owner: PlayerId) {
         let origin = transform.position;
         let radius_sq = self.interest_radius * self.interest_radius;
@@ -254,6 +286,15 @@ impl Session {
         self.inputs.insert(player_id, PlayerInput::default());
         self.rates.insert(player_id, RateWindow::default());
         self.push(Some(from), ServerMessage::JoinAccepted { player_id });
+
+        // Late join: send every character already in the session.
+        let characters = self.character_snapshot(player_id);
+        if !characters.is_empty() {
+            self.push(
+                Some(from),
+                ServerMessage::WorldSnapshot { characters },
+            );
+        }
     }
 
     fn handle_request_character(&mut self, from: PlayerId) {
@@ -337,6 +378,14 @@ impl ClientView {
                 self.local_player = Some(*player_id);
             }
             ServerMessage::JoinRejected { .. } => {}
+            ServerMessage::WorldSnapshot { characters } => {
+                for entry in characters {
+                    self.parts.insert(
+                        entry.entity,
+                        ("character".to_string(), entry.transform),
+                    );
+                }
+            }
             ServerMessage::CharacterSpawned {
                 entity, transform, ..
             } => {
@@ -353,5 +402,70 @@ impl ClientView {
             }
             ServerMessage::PlayerLeft { .. } => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn id(value: u64) -> PlayerId {
+        PlayerId::new(value).unwrap()
+    }
+
+    #[test]
+    fn late_joiner_receives_world_snapshot() {
+        let mut session = Session::new();
+        let first = id(1);
+        let second = id(2);
+
+        session.handle(
+            first,
+            ClientMessage::Join {
+                player_id: first,
+                username: "First".into(),
+            },
+        );
+        session.handle(first, ClientMessage::RequestCharacter);
+        let _ = session.drain_outbound();
+
+        session.handle(
+            second,
+            ClientMessage::Join {
+                player_id: second,
+                username: "Second".into(),
+            },
+        );
+
+        let mut snapshots = 0;
+        let mut snapshot_chars = 0;
+        for (target, msg) in session.drain_outbound() {
+            if let ServerMessage::WorldSnapshot { characters } = msg {
+                assert_eq!(target, Some(second));
+                snapshots += 1;
+                snapshot_chars = characters.len();
+                assert_eq!(characters[0].player_id, first);
+            }
+        }
+        assert_eq!(snapshots, 1);
+        assert_eq!(snapshot_chars, 1);
+    }
+
+    #[test]
+    fn empty_session_join_has_no_snapshot() {
+        let mut session = Session::new();
+        let first = id(9);
+        session.handle(
+            first,
+            ClientMessage::Join {
+                player_id: first,
+                username: "OnlyOne".into(),
+            },
+        );
+        let has_snapshot = session
+            .drain_outbound()
+            .into_iter()
+            .any(|(_, msg)| matches!(msg, ServerMessage::WorldSnapshot { .. }));
+        assert!(!has_snapshot);
     }
 }
