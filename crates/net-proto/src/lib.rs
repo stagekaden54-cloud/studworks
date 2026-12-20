@@ -290,10 +290,7 @@ impl Session {
         // Late join: send every character already in the session.
         let characters = self.character_snapshot(player_id);
         if !characters.is_empty() {
-            self.push(
-                Some(from),
-                ServerMessage::WorldSnapshot { characters },
-            );
+            self.push(Some(from), ServerMessage::WorldSnapshot { characters });
         }
     }
 
@@ -380,10 +377,8 @@ impl ClientView {
             ServerMessage::JoinRejected { .. } => {}
             ServerMessage::WorldSnapshot { characters } => {
                 for entry in characters {
-                    self.parts.insert(
-                        entry.entity,
-                        ("character".to_string(), entry.transform),
-                    );
+                    self.parts
+                        .insert(entry.entity, ("character".to_string(), entry.transform));
                 }
             }
             ServerMessage::CharacterSpawned {
