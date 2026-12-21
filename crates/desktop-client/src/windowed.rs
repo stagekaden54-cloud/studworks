@@ -6,10 +6,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
-use bytemuck::{Pod, Zeroable};
-use glam::{Mat4, Vec3};
 use crate::hud::Hud;
 use crate::mesh::{load_mesh_file, unit_cube, LitVertex, LoadedMesh};
+use bytemuck::{Pod, Zeroable};
+use glam::{Mat4, Vec3};
 use winit::{
     dpi::LogicalSize,
     event::{Event, KeyEvent, WindowEvent},
@@ -153,18 +153,42 @@ fn sun_dir(time: f32) -> Vec3 {
 
 fn sky_cube_verts() -> Vec<[f32; 3]> {
     let f = [
-        [1.0, -1.0, -1.0], [1.0, -1.0, 1.0], [1.0, 1.0, 1.0],
-        [1.0, -1.0, -1.0], [1.0, 1.0, 1.0], [1.0, 1.0, -1.0],
-        [-1.0, -1.0, 1.0], [-1.0, -1.0, -1.0], [-1.0, 1.0, -1.0],
-        [-1.0, -1.0, 1.0], [-1.0, 1.0, -1.0], [-1.0, 1.0, 1.0],
-        [-1.0, 1.0, -1.0], [1.0, 1.0, -1.0], [1.0, 1.0, 1.0],
-        [-1.0, 1.0, -1.0], [1.0, 1.0, 1.0], [-1.0, 1.0, 1.0],
-        [-1.0, -1.0, 1.0], [1.0, -1.0, 1.0], [1.0, -1.0, -1.0],
-        [-1.0, -1.0, 1.0], [1.0, -1.0, -1.0], [-1.0, -1.0, -1.0],
-        [1.0, -1.0, 1.0], [-1.0, -1.0, 1.0], [-1.0, 1.0, 1.0],
-        [1.0, -1.0, 1.0], [-1.0, 1.0, 1.0], [1.0, 1.0, 1.0],
-        [-1.0, -1.0, -1.0], [1.0, -1.0, -1.0], [1.0, 1.0, -1.0],
-        [-1.0, -1.0, -1.0], [1.0, 1.0, -1.0], [-1.0, 1.0, -1.0],
+        [1.0, -1.0, -1.0],
+        [1.0, -1.0, 1.0],
+        [1.0, 1.0, 1.0],
+        [1.0, -1.0, -1.0],
+        [1.0, 1.0, 1.0],
+        [1.0, 1.0, -1.0],
+        [-1.0, -1.0, 1.0],
+        [-1.0, -1.0, -1.0],
+        [-1.0, 1.0, -1.0],
+        [-1.0, -1.0, 1.0],
+        [-1.0, 1.0, -1.0],
+        [-1.0, 1.0, 1.0],
+        [-1.0, 1.0, -1.0],
+        [1.0, 1.0, -1.0],
+        [1.0, 1.0, 1.0],
+        [-1.0, 1.0, -1.0],
+        [1.0, 1.0, 1.0],
+        [-1.0, 1.0, 1.0],
+        [-1.0, -1.0, 1.0],
+        [1.0, -1.0, 1.0],
+        [1.0, -1.0, -1.0],
+        [-1.0, -1.0, 1.0],
+        [1.0, -1.0, -1.0],
+        [-1.0, -1.0, -1.0],
+        [1.0, -1.0, 1.0],
+        [-1.0, -1.0, 1.0],
+        [-1.0, 1.0, 1.0],
+        [1.0, -1.0, 1.0],
+        [-1.0, 1.0, 1.0],
+        [1.0, 1.0, 1.0],
+        [-1.0, -1.0, -1.0],
+        [1.0, -1.0, -1.0],
+        [1.0, 1.0, -1.0],
+        [-1.0, -1.0, -1.0],
+        [1.0, 1.0, -1.0],
+        [-1.0, 1.0, -1.0],
     ];
     f.into_iter().collect()
 }
@@ -324,7 +348,11 @@ impl App {
             }],
         });
 
-        let make_pipe = |shader_src: &str, vstride: u64, attrs: &[wgpu::VertexAttribute], label: &str, depth: bool| {
+        let make_pipe = |shader_src: &str,
+                         vstride: u64,
+                         attrs: &[wgpu::VertexAttribute],
+                         label: &str,
+                         depth: bool| {
             let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
                 label: Some(label),
                 source: wgpu::ShaderSource::Wgsl(shader_src.into()),
@@ -423,12 +451,30 @@ impl App {
 
         let s = 40.0f32;
         let ground = [
-            MeshVertex { position: [-s, 0.0, -s], uv: [0.0, 0.0] },
-            MeshVertex { position: [s, 0.0, -s], uv: [8.0, 0.0] },
-            MeshVertex { position: [s, 0.0, s], uv: [8.0, 8.0] },
-            MeshVertex { position: [-s, 0.0, -s], uv: [0.0, 0.0] },
-            MeshVertex { position: [s, 0.0, s], uv: [8.0, 8.0] },
-            MeshVertex { position: [-s, 0.0, s], uv: [0.0, 8.0] },
+            MeshVertex {
+                position: [-s, 0.0, -s],
+                uv: [0.0, 0.0],
+            },
+            MeshVertex {
+                position: [s, 0.0, -s],
+                uv: [8.0, 0.0],
+            },
+            MeshVertex {
+                position: [s, 0.0, s],
+                uv: [8.0, 8.0],
+            },
+            MeshVertex {
+                position: [-s, 0.0, -s],
+                uv: [0.0, 0.0],
+            },
+            MeshVertex {
+                position: [s, 0.0, s],
+                uv: [8.0, 8.0],
+            },
+            MeshVertex {
+                position: [-s, 0.0, s],
+                uv: [0.0, 8.0],
+            },
         ];
         let ground_vb = device.create_buffer(&wgpu::BufferDescriptor {
             label: Some("ground-vb"),
@@ -457,12 +503,14 @@ impl App {
             (
                 "head",
                 [1.0, 0.85, 0.7, 1.0],
-                Mat4::from_translation(Vec3::new(0.0, 5.0, 0.0)) * Mat4::from_scale(Vec3::splat(1.0)),
+                Mat4::from_translation(Vec3::new(0.0, 5.0, 0.0))
+                    * Mat4::from_scale(Vec3::splat(1.0)),
             ),
             (
                 "torso",
                 [0.2, 0.55, 0.9, 1.0],
-                Mat4::from_translation(Vec3::new(0.0, 3.0, 0.0)) * Mat4::from_scale(Vec3::new(2.0, 2.0, 1.0)),
+                Mat4::from_translation(Vec3::new(0.0, 3.0, 0.0))
+                    * Mat4::from_scale(Vec3::new(2.0, 2.0, 1.0)),
             ),
         ];
         for (name, color, model) in parts {
@@ -474,13 +522,7 @@ impl App {
                 })
                 .unwrap_or_else(unit_cube);
             avatar.push(upload_mesh(
-                &device,
-                &queue,
-                &ub_layout,
-                &mesh,
-                *color,
-                *model,
-                name,
+                &device, &queue, &ub_layout, &mesh, *color, *model, name,
             ));
         }
 
@@ -614,8 +656,7 @@ impl App {
                     color: part.color,
                     light_dir: [light.x, light.y, light.z, 0.0],
                 };
-                self.queue
-                    .write_buffer(&part.ub, 0, bytemuck::bytes_of(&u));
+                self.queue.write_buffer(&part.ub, 0, bytemuck::bytes_of(&u));
                 pass.set_bind_group(0, &part.bg, &[]);
                 pass.set_vertex_buffer(0, part.vb.slice(..));
                 pass.set_index_buffer(part.ib.slice(..), wgpu::IndexFormat::Uint32);
