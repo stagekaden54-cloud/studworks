@@ -138,7 +138,7 @@ async fn handle_connection(shared: Shared, connection: Connection) -> Result<(),
             None => break,
             Some(WireEnvelope::Server(_)) => continue,
             Some(WireEnvelope::Client(msg)) => {
-                if bound_player.is_some() && matches!(msg, ClientMessage::Join { .. }) {
+                if bound_player.is_some() && matches!(&msg, ClientMessage::Join { .. }) {
                     eprintln!("{remote}: duplicate Join rejected");
                     break;
                 }
@@ -160,7 +160,7 @@ async fn handle_connection(shared: Shared, connection: Connection) -> Result<(),
 
                 let player = bound_player.unwrap_or(assigned_player);
                 let is_join = matches!(msg, ClientMessage::Join { .. });
-                let is_leave = matches!(msg, ClientMessage::Leave);
+                let is_leave = matches!(&msg, ClientMessage::Leave);
                 let outbound = {
                     let mut session = shared.session.lock().await;
                     session.handle(player, msg);
