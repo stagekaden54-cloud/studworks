@@ -1,10 +1,11 @@
 //! QUIC transport for Studworks LAN play.
 
+use std::fs;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
 use quinn::{ClientConfig, Endpoint, RecvStream, SendStream, ServerConfig};
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use studworks_net_proto::{encode, try_decode, ClientMessage, ServerMessage, WireEnvelope};
 use thiserror::Error;
 
@@ -28,13 +29,19 @@ pub enum TransportError {
     Tls(String),
 }
 
-fn server_crypto() -> Result<(Vec<CertificateDer<'static>>, PrivateKeyDer<'static>), TransportError>
-{
-    let cert = rcgen::generate_simple_self_signed(["localhost".into(), "127.0.0.1".into()])
+fn required_path(name: &str) -> Result<std::path::PathBuf, TransportError> {
+    std::env::var_os(name)
+        .map(std::path::PathBuf::from)
+        .ok_or_else(|| TransportError::Tls(format!("required environment variable {name} is not set")))
+}
+
+fn server_crypto() -> Result<(Vec<CertificateDer<'static>>, PrivateKeyDer<'static>), TransportError> {
+    let cert_path = required_path("STUDWORKS_TLS_CERT_DER")?;
+    let key_path = required_path("STUDWORKS_TLS_KEY_DER")?;
+    let cert = CertificateDer::from(fs::read(cert_path)?);
+    let key = PrivateKeyDer::try_from(fs::read(key_path)?)
         .map_err(|e| TransportError::Tls(e.to_string()))?;
-    let cert_der = CertificateDer::from(cert.cert);
-    let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(cert.key_pair.serialize_der()));
-    Ok((vec![cert_der], key_der))
+    Ok((vec![cert], key))
 }
 
 pub fn listen(addr: SocketAddr) -> Result<Endpoint, TransportError> {
@@ -46,54 +53,14 @@ pub fn listen(addr: SocketAddr) -> Result<Endpoint, TransportError> {
     Endpoint::server(server, addr).map_err(TransportError::Io)
 }
 
-fn insecure_client_config() -> Result<ClientConfig, TransportError> {
-    #[derive(Debug)]
-    struct SkipServerVerification;
-
-    impl rustls::client::danger::ServerCertVerifier for SkipServerVerification {
-        fn verify_server_cert(
-            &self,
-            _end_entity: &CertificateDer<'_>,
-            _intermediates: &[CertificateDer<'_>],
-            _server_name: &rustls::pki_types::ServerName<'_>,
-            _ocsp_response: &[u8],
-            _now: rustls::pki_types::UnixTime,
-        ) -> Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
-            Ok(rustls::client::danger::ServerCertVerified::assertion())
-        }
-
-        fn verify_tls12_signature(
-            &self,
-            _message: &[u8],
-            _cert: &CertificateDer<'_>,
-            _dss: &rustls::DigitallySignedStruct,
-        ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
-            Ok(rustls::client::danger::HandshakeSignatureValid::assertion())
-        }
-
-        fn verify_tls13_signature(
-            &self,
-            _message: &[u8],
-            _cert: &CertificateDer<'_>,
-            _dss: &rustls::DigitallySignedStruct,
-        ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
-            Ok(rustls::client::danger::HandshakeSignatureValid::assertion())
-        }
-
-        fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-            #[allow(deprecated)]
-            {
-                rustls::crypto::ring::default_provider()
-                    .signature_verification_algorithms
-                    .supported_schemes()
-            }
-        }
-    }
-
-    #[allow(deprecated)]
+fn verified_client_config() -> Result<ClientConfig, TransportError> {
+    let cert_path = required_path("STUDWORKS_TLS_SERVER_CERT_DER")?;
+    let trusted_cert = CertificateDer::from(fs::read(cert_path)?);
+    let mut roots = rustls::RootCertStore::empty();
+    roots.add(trusted_cert)
+        .map_err(|e| TransportError::Tls(e.to_string()))?;
     let crypto = rustls::ClientConfig::builder()
-        .dangerous()
-        .with_custom_certificate_verifier(Arc::new(SkipServerVerification))
+        .with_root_certificates(roots)
         .with_no_client_auth();
     Ok(ClientConfig::new(Arc::new(
         quinn::crypto::rustls::QuicClientConfig::try_from(crypto)
@@ -104,9 +71,11 @@ fn insecure_client_config() -> Result<ClientConfig, TransportError> {
 pub async fn connect(
     server_addr: SocketAddr,
 ) -> Result<(Connection, SendStream, RecvStream), TransportError> {
-    let mut endpoint = Endpoint::client("0.0.0.0:0".parse().unwrap())?;
-    endpoint.set_default_client_config(insecure_client_config()?);
-    let connection = endpoint.connect(server_addr, "localhost")?.await?;
+    let mut endpoint = Endpoint::client("0.0.0.0:0".parse().expect("valid ephemeral bind"))?;
+    endpoint.set_default_client_config(verified_client_config()?);
+    let server_name = std::env::var("STUDWORKS_TLS_SERVER_NAME")
+        .unwrap_or_else(|_| "localhost".to_string());
+    let connection = endpoint.connect(server_addr, &server_name)?.await?;
     let (send, recv) = connection.open_bi().await?;
     Ok((connection, send, recv))
 }
