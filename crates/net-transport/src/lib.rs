@@ -59,7 +59,10 @@ fn verified_client_config() -> Result<ClientConfig, TransportError> {
     let mut roots = rustls::RootCertStore::empty();
     roots.add(trusted_cert)
         .map_err(|e| TransportError::Tls(e.to_string()))?;
-    let crypto = rustls::ClientConfig::builder()
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let crypto = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|e| TransportError::Tls(e.to_string()))?
         .with_root_certificates(roots)
         .with_no_client_auth();
     Ok(ClientConfig::new(Arc::new(
