@@ -2,25 +2,35 @@
 
 Clean-room **Studworks** game engine (Rust).
 
-Not affiliated with Roblox. This repository holds original Studworks code — networking, physics, client, and server — not a port of any third-party client source tree.
+Not affiliated with Roblox. This repository holds original Studworks code — networking, physics, rendering, desktop client, and server — not a port of any third-party client source tree.
 
-## Workspace
+## Repository layout
 
-| Crate | Role |
-|-------|------|
-| `studworks-engine-core` | World, parts, transforms |
-| `studworks-player-system` | Players and characters |
-| `studworks-physics` | Rapier3D (server-side) |
-| `studworks-net-proto` | Session protocol + authority |
-| `studworks-net-transport` | QUIC (quinn) |
-| `studworks-game-server` | LAN game server |
-| `studworks-desktop-client` | Headless / join client and experimental windowed renderer |
+| Folder | Responsibility |
+|---|---|
+| `desktop-client/` | Desktop application entry point, CLI, and client-side joining |
+| `rendering/` | wgpu renderer, meshes, HUD, shaders, and window loop |
+| `networking/protocol/` | Session protocol, messages, and in-process authority |
+| `networking/transport/` | QUIC transport and TLS configuration |
+| `engine-core/` | World, parts, and transforms |
+| `physics/` | Rapier3D physics |
+| `player-system/` | Player identity and character lifecycle |
+| `game-server/` | Authoritative game server |
+
+Each folder containing a Rust component has its own Cargo package. The root `Cargo.toml` ties them together as one workspace.
 
 ## Build and test
 
 ```bash
-cargo test --workspace
+cargo test --workspace --all-targets
+cargo clippy --workspace --all-targets -- -D warnings
 cargo run -p studworks-desktop-client -- --headless
+```
+
+Launch the desktop client with no arguments for the windowed renderer:
+
+```bash
+cargo run -p studworks-desktop-client
 ```
 
 ## Secure LAN server setup

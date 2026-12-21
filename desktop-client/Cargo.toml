@@ -1,0 +1,22 @@
+[package]
+name = "studworks-desktop-client"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Studworks desktop application and client entry point"
+
+[[bin]]
+name = "desktop-client"
+path = "src/main.rs"
+
+[dependencies]
+studworks-engine-core = { path = "../engine-core" }
+studworks-player-system = { path = "../player-system" }
+studworks-net-proto = { path = "../networking/protocol" }
+studworks-net-transport = { path = "../networking/transport" }
+studworks-rendering = { path = "../rendering" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[lints]
+workspace = true

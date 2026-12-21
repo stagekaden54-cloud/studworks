@@ -7,9 +7,9 @@ publish = false
 description = "Clean-room session protocol messages and in-process loopback for Studworks"
 
 [dependencies]
-studworks-engine-core = { path = "../engine-core" }
-studworks-player-system = { path = "../player-system" }
-studworks-physics = { path = "../physics" }
+studworks-engine-core = { path = "../../engine-core" }
+studworks-player-system = { path = "../../player-system" }
+studworks-physics = { path = "../../physics" }
 serde = { version = "1", features = ["derive"] }
 bincode = "1.3"
 
