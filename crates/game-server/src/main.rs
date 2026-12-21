@@ -34,13 +34,14 @@ async fn main() {
         .parse()
         .expect("bind address host:port");
 
-    let join_token = std::env::var("STUDWORKS_JOIN_TOKEN")
-        .expect("STUDWORKS_JOIN_TOKEN must be configured");
+    let join_token =
+        std::env::var("STUDWORKS_JOIN_TOKEN").expect("STUDWORKS_JOIN_TOKEN must be configured");
     if join_token.as_bytes().len() < 32 {
         panic!("STUDWORKS_JOIN_TOKEN must contain at least 32 bytes");
     }
 
-    let endpoint = listen(bind).expect("listen (configure STUDWORKS_TLS_CERT_DER and STUDWORKS_TLS_KEY_DER)");
+    let endpoint =
+        listen(bind).expect("listen (configure STUDWORKS_TLS_CERT_DER and STUDWORKS_TLS_KEY_DER)");
     println!("studworks game-server listening on {bind} (QUIC, {TICK_HZ} Hz tick)");
 
     let shared = Shared {
@@ -115,11 +116,13 @@ async fn handle_connection(shared: Shared, connection: Connection) -> Result<(),
     let assigned_player = PlayerId::new(conn_id).expect("connection IDs start at one");
 
     let (tx, mut rx) = mpsc::unbounded_channel::<ServerMessage>();
-    shared
-        .peers
-        .lock()
-        .await
-        .insert(conn_id, Peer { tx: tx.clone(), player: None });
+    shared.peers.lock().await.insert(
+        conn_id,
+        Peer {
+            tx: tx.clone(),
+            player: None,
+        },
+    );
 
     let mut writer_send = send;
     let writer = tokio::spawn(async move {
