@@ -36,7 +36,7 @@ async fn main() {
 
     let join_token =
         std::env::var("STUDWORKS_JOIN_TOKEN").expect("STUDWORKS_JOIN_TOKEN must be configured");
-    if join_token.as_bytes().len() < 32 {
+    if join_token.len() < 32 {
         panic!("STUDWORKS_JOIN_TOKEN must contain at least 32 bytes");
     }
 
