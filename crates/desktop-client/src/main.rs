@@ -27,8 +27,8 @@ fn run_headless() {
     session.handle(
         local,
         ClientMessage::Join {
-            player_id: local,
             username: "Local".into(),
+            join_token: "local-test-token".into(),
         },
     );
     session.handle(local, ClientMessage::RequestCharacter);
@@ -58,13 +58,12 @@ fn main() {
         Some("--headless") => run_headless(),
         Some("--join") => {
             let addr = args.next().unwrap_or_else(|| "127.0.0.1:7777".into());
-            let player_id = args.next().and_then(|s| s.parse().ok()).unwrap_or(1);
             let username = args.next().unwrap_or_else(|| "Player".into());
-            net_join::run_join(&addr, player_id, &username);
+            net_join::run_join(&addr, &username);
         }
         Some(other) => {
             eprintln!(
-                "unknown flag {other}; use (default windowed) | --headless | --join [host:port] [id] [name]"
+                "unknown flag {other}; use (default windowed) | --headless | --join [host:port] [name]"
             );
             std::process::exit(2);
         }
