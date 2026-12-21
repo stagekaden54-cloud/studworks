@@ -1,12 +1,8 @@
-//! Studworks desktop client: sky, grass, R6 avatar, HUD.
-//! Run from repo root so `content/` resolves.
-//! Default: windowed. `--headless` / `--join` for smoke tests.
-//! Arrow keys look around. Esc or close window to quit.
+//! Studworks desktop client entry point.
+//! Run from the repository root so content assets can be located.
+//! Default: windowed. `--headless` / `--join` are available for smoke tests.
 
-mod hud;
-mod mesh;
 mod net_join;
-mod windowed;
 
 use studworks_net_proto::{ClientMessage, ClientView, Session};
 use studworks_player_system::PlayerId;
@@ -67,6 +63,6 @@ fn main() {
             );
             std::process::exit(2);
         }
-        None => windowed::run_windowed(),
+        None => studworks_rendering::run_windowed(),
     }
 }

@@ -7,7 +7,7 @@ publish = false
 description = "QUIC transport helpers for Studworks LAN sessions"
 
 [dependencies]
-studworks-net-proto = { path = "../net-proto" }
+studworks-net-proto = { path = "../protocol" }
 quinn = "0.11"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }

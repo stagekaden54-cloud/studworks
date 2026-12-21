@@ -1,12 +1,13 @@
 [workspace]
 members = [
-    "crates/engine-core",
-    "crates/player-system",
-    "crates/physics",
-    "crates/net-proto",
-    "crates/net-transport",
-    "crates/game-server",
-    "crates/desktop-client",
+    "engine-core",
+    "player-system",
+    "physics",
+    "networking/protocol",
+    "networking/transport",
+    "game-server",
+    "rendering",
+    "desktop-client",
 ]
 resolver = "2"
 
