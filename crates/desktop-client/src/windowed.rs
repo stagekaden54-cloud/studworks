@@ -2,7 +2,7 @@
 //! Full long-form renderer is in git history (f532475 on the 2016 rewrite branch);
 //! this is a compact restore that compiles and runs without multi-file includes.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -545,7 +545,8 @@ impl App {
             200.0,
         );
         let vp = proj * view;
-        let sky_vp = proj * Mat4::from_mat3(view.to_scale_rotation_translation().1);
+        let (_, view_rotation, _) = view.to_scale_rotation_translation();
+        let sky_vp = proj * Mat4::from_quat(view_rotation);
 
         let frame = self.surface.get_current_texture()?;
         let view_tex = frame
