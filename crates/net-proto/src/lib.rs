@@ -18,8 +18,8 @@ pub const MAX_INPUTS_PER_SEC: u32 = 30;
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ClientMessage {
     Join {
-        player_id: PlayerId,
         username: String,
+        join_token: String,
     },
     RequestCharacter,
     Input {
@@ -73,6 +73,7 @@ pub enum JoinRejectReason {
     InvalidPlayerId,
     InvalidUsername,
     DuplicatePlayer,
+    Unauthorized,
 }
 
 impl From<PlayerError> for JoinRejectReason {
@@ -137,10 +138,7 @@ impl Session {
 
     pub fn handle(&mut self, from: PlayerId, message: ClientMessage) {
         match message {
-            ClientMessage::Join {
-                player_id,
-                username,
-            } => self.handle_join(from, player_id, username),
+            ClientMessage::Join { username, .. } => self.handle_join(from, username),
             ClientMessage::RequestCharacter => self.handle_request_character(from),
             ClientMessage::Input {
                 move_x,
@@ -253,18 +251,8 @@ impl Session {
         }
     }
 
-    fn handle_join(&mut self, from: PlayerId, player_id: PlayerId, username: String) {
-        if from != player_id {
-            self.push(
-                Some(from),
-                ServerMessage::JoinRejected {
-                    reason: JoinRejectReason::InvalidPlayerId,
-                },
-            );
-            return;
-        }
-
-        let player = match Player::new(player_id, username) {
+    fn handle_join(&mut self, from: PlayerId, username: String) {
+        let player = match Player::new(from, username) {
             Ok(player) => player,
             Err(err) => {
                 self.push(
@@ -283,12 +271,12 @@ impl Session {
             return;
         }
 
-        self.inputs.insert(player_id, PlayerInput::default());
-        self.rates.insert(player_id, RateWindow::default());
-        self.push(Some(from), ServerMessage::JoinAccepted { player_id });
+        self.inputs.insert(from, PlayerInput::default());
+        self.rates.insert(from, RateWindow::default());
+        self.push(Some(from), ServerMessage::JoinAccepted { player_id: from });
 
         // Late join: send every character already in the session.
-        let characters = self.character_snapshot(player_id);
+        let characters = self.character_snapshot(from);
         if !characters.is_empty() {
             self.push(Some(from), ServerMessage::WorldSnapshot { characters });
         }
@@ -417,8 +405,8 @@ mod tests {
         session.handle(
             first,
             ClientMessage::Join {
-                player_id: first,
                 username: "First".into(),
+                join_token: "test-token".into(),
             },
         );
         session.handle(first, ClientMessage::RequestCharacter);
@@ -427,8 +415,8 @@ mod tests {
         session.handle(
             second,
             ClientMessage::Join {
-                player_id: second,
                 username: "Second".into(),
+                join_token: "test-token".into(),
             },
         );
 
@@ -453,8 +441,8 @@ mod tests {
         session.handle(
             first,
             ClientMessage::Join {
-                player_id: first,
                 username: "OnlyOne".into(),
+                join_token: "test-token".into(),
             },
         );
         let has_snapshot = session

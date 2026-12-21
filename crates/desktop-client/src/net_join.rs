@@ -2,20 +2,20 @@
 
 use studworks_net_proto::{ClientMessage, ClientView, WireEnvelope};
 use studworks_net_transport::{connect, send_client, FrameReader};
-use studworks_player_system::PlayerId;
 
-pub fn run_join(addr: &str, player_id: u64, username: &str) {
+pub fn run_join(addr: &str, username: &str) {
     let addr: std::net::SocketAddr = addr.parse().expect("host:port");
-    let player = PlayerId::new(player_id).expect("player id must be non-zero");
-    println!("connecting to {addr} as {username} ({player_id})");
+    let join_token = std::env::var("STUDWORKS_JOIN_TOKEN")
+        .expect("set STUDWORKS_JOIN_TOKEN to the server's shared join token");
+    println!("connecting to {addr} as {username}");
     let rt = tokio::runtime::Runtime::new().expect("tokio");
     rt.block_on(async move {
         let (_conn, mut send, mut recv) = connect(addr).await.expect("connect");
         send_client(
             &mut send,
             ClientMessage::Join {
-                player_id: player,
                 username: username.to_string(),
+                join_token,
             },
         )
         .await

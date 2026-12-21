@@ -62,14 +62,12 @@ pub fn try_decode(buf: &mut Vec<u8>) -> Result<Option<WireEnvelope>, CodecError>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use studworks_player_system::PlayerId;
 
     #[test]
     fn roundtrip_client_join() {
-        let id = PlayerId::new(7).unwrap();
         let env = WireEnvelope::Client(ClientMessage::Join {
-            player_id: id,
             username: "Tester".into(),
+            join_token: "test-token".into(),
         });
         let bytes = encode(&env).unwrap();
         let mut buf = bytes;

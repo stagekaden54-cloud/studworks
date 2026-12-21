@@ -15,6 +15,7 @@ studworks-net-proto = { path = "../net-proto" }
 studworks-net-transport = { path = "../net-transport" }
 studworks-player-system = { path = "../player-system" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+subtle = "2"
 
 [lints]
 workspace = true
