@@ -32,10 +32,13 @@ pub enum TransportError {
 fn required_path(name: &str) -> Result<std::path::PathBuf, TransportError> {
     std::env::var_os(name)
         .map(std::path::PathBuf::from)
-        .ok_or_else(|| TransportError::Tls(format!("required environment variable {name} is not set")))
+        .ok_or_else(|| {
+            TransportError::Tls(format!("required environment variable {name} is not set"))
+        })
 }
 
-fn server_crypto() -> Result<(Vec<CertificateDer<'static>>, PrivateKeyDer<'static>), TransportError> {
+fn server_crypto() -> Result<(Vec<CertificateDer<'static>>, PrivateKeyDer<'static>), TransportError>
+{
     let cert_path = required_path("STUDWORKS_TLS_CERT_DER")?;
     let key_path = required_path("STUDWORKS_TLS_KEY_DER")?;
     let cert = CertificateDer::from(fs::read(cert_path)?);
@@ -57,7 +60,8 @@ fn verified_client_config() -> Result<ClientConfig, TransportError> {
     let cert_path = required_path("STUDWORKS_TLS_SERVER_CERT_DER")?;
     let trusted_cert = CertificateDer::from(fs::read(cert_path)?);
     let mut roots = rustls::RootCertStore::empty();
-    roots.add(trusted_cert)
+    roots
+        .add(trusted_cert)
         .map_err(|e| TransportError::Tls(e.to_string()))?;
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let crypto = rustls::ClientConfig::builder_with_provider(provider)
@@ -76,8 +80,8 @@ pub async fn connect(
 ) -> Result<(Connection, SendStream, RecvStream), TransportError> {
     let mut endpoint = Endpoint::client("0.0.0.0:0".parse().expect("valid ephemeral bind"))?;
     endpoint.set_default_client_config(verified_client_config()?);
-    let server_name = std::env::var("STUDWORKS_TLS_SERVER_NAME")
-        .unwrap_or_else(|_| "localhost".to_string());
+    let server_name =
+        std::env::var("STUDWORKS_TLS_SERVER_NAME").unwrap_or_else(|_| "localhost".to_string());
     let connection = endpoint.connect(server_addr, &server_name)?.await?;
     let (send, recv) = connection.open_bi().await?;
     Ok((connection, send, recv))
