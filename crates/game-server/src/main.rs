@@ -159,7 +159,7 @@ async fn handle_connection(shared: Shared, connection: Connection) -> Result<(),
                 }
 
                 let player = bound_player.unwrap_or(assigned_player);
-                let is_join = matches!(msg, ClientMessage::Join { .. });
+                let is_join = matches!(&msg, ClientMessage::Join { .. });
                 let is_leave = matches!(&msg, ClientMessage::Leave);
                 let outbound = {
                     let mut session = shared.session.lock().await;
