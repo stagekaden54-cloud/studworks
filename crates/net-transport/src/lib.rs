@@ -63,7 +63,9 @@ fn verified_client_config() -> Result<ClientConfig, TransportError> {
     roots
         .add(trusted_cert)
         .map_err(|e| TransportError::Tls(e.to_string()))?;
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = rustls::crypto::CryptoProvider::get_default()
+        .cloned()
+        .ok_or_else(|| TransportError::Tls("no default Rustls crypto provider installed".into()))?;
     let crypto = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|e| TransportError::Tls(e.to_string()))?
