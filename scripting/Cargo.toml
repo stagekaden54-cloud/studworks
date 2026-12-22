@@ -1,0 +1,13 @@
+[package]
+name = "studworks-scripting"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Luau scripting runtime integration for Studworks"
+
+[dependencies]
+mlua = { version = "=0.10.3", features = ["luau"] }
+
+[lints]
+workspace = true
