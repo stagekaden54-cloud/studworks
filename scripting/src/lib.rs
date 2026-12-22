@@ -291,7 +291,7 @@ impl ScriptRuntime {
             let can_modify = permissions.can_modify_parts;
             let get_part = self
                 .lua
-                .create_function(move |lua, index: usize| {
+                .create_function(move |lua, (_workspace, index): (mlua::Table, usize)| {
                     if index == 0 {
                         return Ok(None);
                     }
@@ -329,7 +329,8 @@ impl ScriptRuntime {
             let can_modify = permissions.can_modify_parts;
             let create_part = self
                 .lua
-                .create_function(move |lua, (name, anchored): (String, bool)| {
+                .create_function(
+                    move |lua, (_workspace, name, anchored): (mlua::Table, String, bool)| {
                     let previous = creation_counter.fetch_add(1, Ordering::Relaxed);
                     if previous >= creation_limit {
                         creation_counter.fetch_sub(1, Ordering::Relaxed);
@@ -355,12 +356,13 @@ impl ScriptRuntime {
                     };
                     drop(world);
 
-                    lua.create_userdata(PartHandle {
-                        world: Arc::clone(&create_world),
-                        entity,
-                        can_modify,
-                    })
-                })
+                        lua.create_userdata(PartHandle {
+                            world: Arc::clone(&create_world),
+                            entity,
+                            can_modify,
+                        })
+                    },
+                )
                 .map_err(|error| ScriptError::new(error.to_string()))?;
             workspace
                 .set("CreatePart", create_part)
