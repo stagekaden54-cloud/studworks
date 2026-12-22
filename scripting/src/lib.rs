@@ -114,7 +114,7 @@ impl ScriptRuntime {
         let interrupt_count = Arc::new(AtomicU64::new(0));
         let interrupt_counter = Arc::clone(&interrupt_count);
         let interrupt_limit = config.max_interrupts_per_execution;
-        lua.set_interrupt(move || {
+        lua.set_interrupt(move |_| {
             let current = interrupt_counter.fetch_add(1, Ordering::Relaxed) + 1;
             if current > interrupt_limit {
                 return Err(LuaError::RuntimeError(
