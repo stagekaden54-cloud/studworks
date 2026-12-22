@@ -7,7 +7,7 @@ publish = false
 description = "Authoritative Studworks game server (QUIC + Session)"
 
 [[bin]]
-name = "game-server"
+name = "studWorksServer"
 path = "src/main.rs"
 
 [dependencies]
