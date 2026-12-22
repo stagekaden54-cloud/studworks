@@ -1,0 +1,13 @@
+[package]
+name = "studworks-audio"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Game audio subsystem for Studworks"
+
+[dependencies]
+kira = "=0.9.6"
+
+[lints]
+workspace = true
