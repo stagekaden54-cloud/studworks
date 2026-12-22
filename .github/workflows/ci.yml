@@ -3,14 +3,13 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  validate:
     name: Format, test, and lint
     runs-on: ubuntu-latest
     steps:
@@ -26,13 +25,49 @@ jobs:
           components: rustfmt, clippy
 
       - name: Test workspace
-        if: always()
         run: cargo test --workspace --all-targets
 
       - name: Run Clippy
-        if: always()
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Check formatting
-        if: always()
         run: cargo fmt --all -- --check
+
+  windows-release:
+    name: Build Windows x64 executables
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build Studworks desktop client
+        run: cargo build --release --target x86_64-pc-windows-msvc -p studworks-desktop-client --bin studWorks
+
+      - name: Build Studworks dedicated server
+        run: cargo build --release --target x86_64-pc-windows-msvc -p studworks-game-server --bin studWorksServer
+
+      - name: Verify executable outputs
+        shell: pwsh
+        run: |
+          $files = @(
+            "target/x86_64-pc-windows-msvc/release/studWorks.exe",
+            "target/x86_64-pc-windows-msvc/release/studWorksServer.exe"
+          )
+          foreach ($file in $files) {
+            if (-not (Test-Path $file)) {
+              throw "Expected executable was not produced: $file"
+            }
+            Get-Item $file | Select-Object FullName, Length
+          }
+
+      - name: Upload Windows executables
+        uses: actions/upload-artifact@v4
+        with:
+          name: Studworks-Windows-x64
+          path: |
+            target/x86_64-pc-windows-msvc/release/studWorks.exe
+            target/x86_64-pc-windows-msvc/release/studWorksServer.exe
+          if-no-files-found: error
