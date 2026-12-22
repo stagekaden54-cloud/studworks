@@ -8,6 +8,7 @@ description = "Luau scripting runtime integration for Studworks"
 
 [dependencies]
 mlua = { version = "=0.10.3", features = ["luau"] }
+studworks-engine-core = { path = "../engine-core" }
 
 [lints]
 workspace = true
