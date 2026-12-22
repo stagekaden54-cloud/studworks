@@ -140,13 +140,11 @@ impl ScriptRuntime {
     /// Scripts run in the VM's sandboxed environment. The source-size limit is
     /// checked before compilation; VM memory and interrupt limits apply while
     /// compiling and executing.
-    pub fn execute(
-        &self,
-        chunk_name: &str,
-        source: &str,
-    ) -> Result<ExecutionOutput, ScriptError> {
+    pub fn execute(&self, chunk_name: &str, source: &str) -> Result<ExecutionOutput, ScriptError> {
         if source.len() > self.config.max_source_bytes {
-            return Err(ScriptError::new("script source exceeds the configured size limit"));
+            return Err(ScriptError::new(
+                "script source exceeds the configured size limit",
+            ));
         }
 
         self.interrupt_count.store(0, Ordering::Relaxed);
