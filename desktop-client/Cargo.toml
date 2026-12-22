@@ -7,7 +7,7 @@ publish = false
 description = "Studworks desktop application and client entry point"
 
 [[bin]]
-name = "desktop-client"
+name = "studWorks"
 path = "src/main.rs"
 
 [dependencies]
