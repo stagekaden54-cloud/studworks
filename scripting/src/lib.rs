@@ -221,7 +221,7 @@ impl ScriptRuntime {
                     .into_iter()
                     .map(|value| format!("{value:?}"))
                     .collect::<Vec<_>>()
-                    .join("\\t");
+                    .join("\t");
 
                 if let Ok(mut captured) = log_sink.lock() {
                     captured.push(line);
